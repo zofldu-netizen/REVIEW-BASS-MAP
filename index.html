@@ -20,7 +20,7 @@ body{margin:0;position:fixed;inset:0;height:100vh;height:100svh;overflow:hidden;
    허용하지 않게 덮는다. 터치 대상은 컨테이너가 아니라 안쪽 타일·페인이라
    한반도·금광/고삼(구글)·탑정호(카카오) 지도 자손까지 전부 끈다. */
 .map.leaflet-container,.map *{touch-action:none!important}
-.topbar,.home-ui,.rate,.dock,.chips,.toast{overscroll-behavior:none;touch-action:none}
+.topbar,.home-ui,.rate,.dock,.toast{overscroll-behavior:none;touch-action:none}
 .map.on{display:block}
 button{font:inherit;cursor:pointer}
 .topbar{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;z-index:1200;display:none;gap:6px;align-items:center;pointer-events:none}
@@ -51,11 +51,13 @@ button{font:inherit;cursor:pointer}
 .lake-btns{display:flex;gap:8px;justify-content:center}
 .lake-btns button{border:0;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:800;color:#fff;background:#1971c2;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .lake-btns button:nth-child(2){background:#0ca678}.lake-btns button:nth-child(3){background:#7048e8}
-.dock{position:fixed;left:8px;right:8px;bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 8px);z-index:1100;background:rgba(20,24,28,.88);border-radius:14px;padding:8px 12px;display:none;align-items:center;gap:8px;color:#fff;font-size:11px}
+/* 수위 오버레이 슬라이더는 핀 정보 패널이 열려도 항상 보이게 패널보다 위에 둔다 */
+.dock{position:fixed;left:8px;right:8px;bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 8px);z-index:1350;background:rgba(20,24,28,.88);border-radius:14px;padding:8px 12px;display:none;align-items:center;gap:8px;color:#fff;font-size:11px}
 .dock.on{display:flex}
 .dock input{flex:1;min-width:0;accent-color:#4dabf7}
 .dock .end{white-space:nowrap;font-weight:700}
-.sheet{position:fixed;left:8px;right:8px;bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 8px);z-index:1300;background:rgba(255,255,255,.97);border-radius:16px;padding:12px 14px;display:none;box-shadow:0 6px 24px rgba(0,0,0,.4);max-height:52svh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+/* 핀 정보 패널은 수위 슬라이더(dock) 위로 올려 배치해 슬라이더를 가리지 않는다 */
+.sheet{position:fixed;left:8px;right:8px;bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 64px);z-index:1300;background:rgba(255,255,255,.97);border-radius:16px;padding:12px 14px;display:none;box-shadow:0 6px 24px rgba(0,0,0,.4);max-height:calc(52svh - 56px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .sheet.on{display:block}
 .sheet h3{margin:2px 0 4px;font-size:16px;color:#17202a}
 .badge{display:inline-block;font-size:10px;font-weight:800;color:#fff;border-radius:999px;padding:2px 8px;vertical-align:2px;margin-right:6px}
@@ -67,15 +69,29 @@ button{font:inherit;cursor:pointer}
 .btn.primary{background:#1971c2;color:#fff}.btn.danger{background:#ffe3e0;color:#c92a2a}.btn.ghost{background:transparent;color:#687782}
 .btn.small{padding:5px 9px;font-size:11px;flex:none}
 .edit-item{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-bottom:1px solid #edf1f5;color:#36434f}
-.chips{position:fixed;left:8px;right:8px;bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 58px);z-index:1350;display:none;gap:5px;flex-wrap:wrap;padding:2px}
-.chips.on{display:flex}.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;width:28px;height:28px;padding:0;white-space:nowrap;line-height:1;border-radius:50%;border:2px solid #fff;color:#fff;font-size:12px;font-weight:800;box-shadow:0 1px 5px rgba(0,0,0,.4)}
-.chip.approved{background:#7048e8}.chip.new{background:#1d9e57}.chip.sel{outline:2px solid #ffd43b}
 /* 핀 번호는 지도 확대/축소와 상관없이 항상 같은 크기로 보인다 (divIcon 고정 크기, 줌별 숨김/축소 없음) */
 .leaflet-marker-icon{overflow:visible}
 .pin{width:30px;height:30px;flex:none;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 .pin span{transform:rotate(45deg);white-space:nowrap;color:#fff;font-size:13px;line-height:1;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .pin.approved{background:#7048e8}.pin.new{background:#1d9e57}.pin.sel{outline:3px solid #ffd43b}
+.pin-side{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 88px);bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 56px);z-index:1150;width:min(148px,38vw);display:none;flex-direction:column;background:rgba(255,255,255,.30);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.35);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);overflow:hidden}
+.pin-side.on{display:flex}
+.pin-side-head{flex:none;display:flex;align-items:center;gap:4px;padding:7px 6px 7px 10px;background:rgba(20,24,28,.38);color:#fff;cursor:pointer}
+.pin-side-head h3{flex:1;min-width:0;margin:0;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pinSideToggle{flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;width:22px;height:22px;padding:0;font-size:14px;line-height:1}
+.pin-side-items{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:2px 0;scrollbar-width:none}
+.pin-side-items::-webkit-scrollbar{display:none}
+.pin-list-item{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid rgba(23,32,42,.07);padding:6px 8px;color:#17202a}
+.pin-list-item:last-child{border-bottom:0}
+.pin-list-item:active{background:rgba(241,245,249,.38)}
+.pin-list-item.sel{background:rgba(255,243,191,.52)}
+.pin-list-num{flex:none;width:18px;height:18px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pin-list-num.approved{background:#7048e8}.pin-list-num.new{background:#1d9e57}
+.pin-list-name{flex:1;min-width:0;font-size:11.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(255,255,255,.65)}
+.pin-list-empty{font-size:11px;color:#36434f;padding:10px;line-height:1.5}
+.pin-side-tab{position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 88px);z-index:1150;display:none;border:0;border-radius:999px;padding:7px 10px;background:#1d9e57;color:#fff;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.pin-side-tab.on{display:block}
+@media (min-width:700px){.pin-side{width:168px}.pin-list-name{font-size:12.5px}}
 .modal-bg{position:fixed;inset:0;z-index:1400;background:rgba(10,14,18,.55);display:none;align-items:flex-end;justify-content:center}
 .modal-bg.on{display:flex}
 .modal{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:86svh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -87,7 +103,7 @@ button{font:inherit;cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 76px);z-index:1500;background:rgba(20,24,28,.93);color:#fff;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .leaflet-control-attribution{font-size:9px!important}
-.leaflet-bottom{bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 58px)}
+.leaflet-bottom{bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 52px)}
 </style>
 </head>
 <body>
@@ -118,7 +134,6 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <div class="rate" id="ratePanel"></div>
-<div class="chips" id="chips"></div>
 
 <div class="dock" id="dock">
   <span class="end" id="dockLeft">고수위</span>
@@ -182,6 +197,15 @@ button{font:inherit;cursor:pointer}
   </div>
 </div>
 
+<aside class="pin-side" id="pinSide" aria-label="핀 목록">
+  <div class="pin-side-head">
+    <h3 id="pinListTitle">핀 목록</h3>
+    <button type="button" id="pinSideToggle" aria-expanded="true" aria-label="핀 목록 접기" title="접기">‹</button>
+  </div>
+  <div class="pin-side-items" id="pinListItems"></div>
+</aside>
+<button type="button" class="pin-side-tab" id="pinSideTab" aria-expanded="false">핀 목록 ›</button>
+
 <div class="modal-bg" id="deleteBg">
   <div class="modal" role="dialog" aria-modal="true">
     <h3 id="deleteTitle">삭제 요청</h3>
@@ -211,7 +235,7 @@ button{font:inherit;cursor:pointer}
 document.addEventListener('touchmove',function(e){
   /* 정보 패널·입력창 안 스크롤과 저수위 슬라이더는 허용
      (overscroll-behavior:contain으로 새로고침 전파 차단) */
-  if(e.target && e.target.closest && e.target.closest('.sheet,.modal,#blend')) return;
+  if(e.target && e.target.closest && e.target.closest('.sheet,.modal,.pin-side-items,#blend')) return;
   e.preventDefault();
 },{passive:false,capture:true});
 /* iOS 페이지 핀치 줌 제스처가 지도 확대를 가로채지 않게 */
@@ -311,6 +335,7 @@ function syncEditBtn(){
   var b=$('editRequestBtn');
   b.hidden=!n;
   b.textContent='수정 요청 '+n+'개';
+  layoutPinSide();
 }
 
 /* ---------- 지도 생성 ---------- */
@@ -358,7 +383,7 @@ function reducedMotion(){return !!(window.matchMedia&&window.matchMedia('(prefer
 function lakeMapId(lake){return LAKES[lake].map==='google'?'googleMap':'kakaoMap';}
 function clearMapFade(id){var el=$(id);el.style.transition='';el.style.opacity='';}
 function setupLakeUi(lake){
-  show('topbar',true); show('chips',true);
+  show('topbar',true);
   document.querySelectorAll('[data-switch]').forEach(function(b){
     var on=b.getAttribute('data-switch')===lake;
     b.classList.toggle('active',on);
@@ -375,6 +400,7 @@ function setupLakeUi(lake){
   syncEditBtn();
   renderBlend();
   renderPins();
+  openPinList();
 }
 function finishEnter(lake,token,animate){
   if(token!==transitionToken)return;
@@ -414,6 +440,8 @@ function enterLake(lake){
   if(entering)return;
   marking=false; selectedId=null; syncMarkBtn(); closeSheet();
   current=lake;
+  /* 누르자마자 왼쪽 작은 리스트부터 보여준다 (확대 애니메이션 중에도). */
+  openPinList(true);
   var token=++transitionToken;
   ['googleMap','kakaoMap'].forEach(function(id){clearMapFade(id);show(id,false);});
   if(reducedMotion()){finishEnter(lake,token,false);return;}
@@ -437,7 +465,8 @@ function goHome(){
   var prev=current, token=++transitionToken;
   entering=false;
   current=null; marking=false; selectedId=null; syncMarkBtn(); closeSheet();
-  show('topbar',false); show('chips',false); show('ratePanel',false); show('dock',false);
+  closePinList();
+  show('topbar',false); show('ratePanel',false); show('dock',false);
   show('homeMap',true); show('homeUi',true); $('homeUi').classList.remove('leaving');
   maps.home.invalidateSize();
   if(!prev||reducedMotion()){
@@ -472,6 +501,7 @@ function switchLake(lake){
   ['googleMap','kakaoMap'].forEach(function(mid){clearMapFade(mid);show(mid,mid===id);});
   closeSheet();
   setupLakeUi(lake);
+  openPinList(true); /* 다른 저수지 목록을 맨 위부터 */
   var map=maps[LAKES[lake].map];
   map.invalidateSize();
   if(reducedMotion()||prevMapType!==LAKES[lake].map){
@@ -516,9 +546,12 @@ function focusPin(p){
   /* 카카오 스카이뷰는 줌 체계가 달라(최대 13) 목표 줌을 따로 잡는다.
      이미 더 확대돼 있으면 축소하지 않고 가운데로만 이동한다. */
   var target=LAKES[current].map==='kakao'?12:17;
-  var zoom=Math.max(map.getZoom(),target);
+  /* 진입 애니메이션 중 목록에서 바로 눌렀으면 지도가 아직 초기화 전이라
+     getZoom()이 없을 수 있다. 그때도 이동이 실패해 패널까지 막히지 않게 한다. */
+  var cur=map.getZoom();
+  var zoom=Math.max(isFinite(cur)?cur:target,target);
   try{map.flyTo([p.lat,p.lng],zoom,{duration:0.6});}
-  catch(e){map.setView([p.lat,p.lng],zoom);}
+  catch(e){try{map.setView([p.lat,p.lng],zoom);}catch(e2){}}
 }
 function renderPins(){
   ['geumgwang','gosam','tapjeong'].forEach(function(lake){
@@ -527,20 +560,85 @@ function renderPins(){
       var m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',
         html:'<div class="pin '+(p.approved?'approved':'new')+(p.id===selectedId?' sel':'')+'"><span>'+(i+1)+'</span></div>',
         iconSize:[30,30],iconAnchor:[15,28]}),keyboard:false,zIndexOffset:p.id===selectedId?2000:1000+i});
-      m.on('click',function(){if(current!==lake)return; selectedId=p.id; renderPins(); focusPin(p); marking?openEditor({mode:'edit',id:p.id,lat:p.lat,lng:p.lng}):openSheet(p);});
+      m.on('click',function(){if(current!==lake)return; selectedId=p.id; renderPins(); scrollPinListToSelected(); focusPin(p); marking?openEditor({mode:'edit',id:p.id,lat:p.lat,lng:p.lng}):openSheet(p);});
       layers[lake].addLayer(m);
     });
   });
-  var chips=$('chips'); chips.innerHTML='';
   if(!current)return;
-  pins[current].forEach(function(p,i){
-    var c=document.createElement('button'); c.type='button';
-    c.className='chip '+(p.approved?'approved':'new')+(p.id===selectedId?' sel':'');
-    c.textContent=i+1; c.title=p.name||'';
-    c.addEventListener('click',function(){selectedId=p.id;renderPins();focusPin(p);marking?openEditor({mode:'edit',id:p.id,lat:p.lat,lng:p.lng}):openSheet(p);});
-    chips.appendChild(c);
-  });
+  renderPinList();
 }
+
+/* ---------- 핀 목록 (왼쪽 작은 리스트) ----------
+   큰 창이 아니라 지도 왼쪽에 작게 세로로 나열한다. 지도는 그대로
+   보이고, 저수지에 들어가면 바로 나타나며, 접으면 작은 탭만 남는다.
+   제목을 누르면 리스트는 그대로 둔 채 해당 핀으로 이동·선택돼
+   정보 패널이 열린다. */
+var pinListExpanded=true;
+function renderPinList(){
+  if(!current)return;
+  $('pinListTitle').textContent=LAKES[current].name+' 핀 '+pins[current].length+'개';
+  var box=$('pinListItems');
+  var st=box.scrollTop;
+  if(!pins[current].length){
+    box.innerHTML='<div class="pin-list-empty">표시할 핀이 없어요.</div>';
+  }else{
+    box.innerHTML=pins[current].map(function(p,i){
+      return '<button type="button" class="pin-list-item'+(p.id===selectedId?' sel':'')+'" data-pin-index="'+i+'">'
+        +'<span class="pin-list-num '+(p.approved?'approved':'new')+'">'+(i+1)+'</span>'
+        +'<span class="pin-list-name">'+esc(p.name||'(이름 없음)')+'</span></button>';
+    }).join('');
+  }
+  box.scrollTop=st;
+}
+/* 리스트 위쪽은 상단바 바로 아래, 아래쪽은 저수위 슬라이더 위까지.
+   정보 패널이 열리면 패널 위까지로 줄여 겹치지 않게 한다. */
+function layoutPinSide(){
+  if(!current)return;
+  var tb=$('topbar');
+  if(!tb.classList.contains('on'))return;
+  var top=Math.round(tb.getBoundingClientRect().bottom+6);
+  $('pinSide').style.top=top+'px';
+  $('pinSideTab').style.top=top+'px';
+  var sheet=$('sheet');
+  if(sheet.classList.contains('on')){
+    $('pinSide').style.bottom=Math.round(window.innerHeight-sheet.getBoundingClientRect().top+8)+'px';
+  }else{
+    $('pinSide').style.bottom='';
+  }
+}
+function syncPinSide(){
+  $('pinSide').classList.toggle('on',!!current&&pinListExpanded);
+  $('pinSideTab').classList.toggle('on',!!current&&!pinListExpanded);
+  $('pinSideToggle').setAttribute('aria-expanded',pinListExpanded?'true':'false');
+  $('pinSideTab').setAttribute('aria-expanded',pinListExpanded?'true':'false');
+  layoutPinSide();
+}
+function openPinList(resetScroll){
+  if(!current)return;
+  pinListExpanded=true;
+  renderPinList();
+  if(resetScroll)$('pinListItems').scrollTop=0;
+  syncPinSide();
+}
+function closePinList(){
+  pinListExpanded=false;
+  syncPinSide();
+}
+function scrollPinListToSelected(){
+  var el=$('pinListItems').querySelector('.pin-list-item.sel');
+  if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
+}
+$('pinSideToggle').addEventListener('click',closePinList);
+/* 화살표 버튼만이 아니라 리스트 상단 헤더 줄("○○ 핀 N개") 어디든 누르면 닫힌다 */
+document.querySelector('.pin-side-head').addEventListener('click',closePinList);
+$('pinSideTab').addEventListener('click',function(){openPinList();});
+$('pinListItems').addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-pin-index]'):null;
+  if(!b||!current)return;
+  var p=pins[current][Number(b.getAttribute('data-pin-index'))];
+  if(!p)return;
+  selectedId=p.id; renderPins(); openSheet(p); focusPin(p);
+});
 
 /* ---------- 보기 패널 ---------- */
 var sheetPin=null;
@@ -557,19 +655,13 @@ function openSheet(p){
      초록 핀은 직접 삭제(취소), 승인된 보라 핀은 삭제 요청만 가능 */
   $('sheetDeleteBtn').hidden=!marking;
   $('sheetDeleteBtn').textContent=p.approved?'삭제 요청':'삭제(취소)';
-  show('sheet',true); show('chips',true); show('dock',false);
-  positionChips();
+  show('sheet',true);
+  /* 핀 정보를 열어도 수위 슬라이더는 숨기지 않는다 (패널이 슬라이더 위에 뜬다) */
+  if(current)show('dock',LAKES[current].hasLow);
+  layoutPinSide();
 }
-function positionChips(){
-  var chips=$('chips'),sheet=$('sheet');
-  if(sheet.classList.contains('on')){
-    chips.style.bottom='calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + '+(sheet.offsetHeight+16)+'px)';
-  }else{
-    chips.style.bottom='';
-  }
-}
-window.addEventListener('resize',positionChips,{passive:true});
-function closeSheet(){sheetPin=null;show('sheet',false);positionChips();if(current){show('chips',true);show('dock',LAKES[current].hasLow);}}
+window.addEventListener('resize',layoutPinSide,{passive:true});
+function closeSheet(){sheetPin=null;show('sheet',false);layoutPinSide();if(current){show('dock',LAKES[current].hasLow);}}
 $('sheetClose').addEventListener('click',function(){selectedId=null;renderPins();closeSheet();});
 /* 전체보기: 한반도 화면으로 돌아가지 않고, 지금 보고 있는 저수지 전체가
    화면에 들어오게 범위를 맞춘다 (금광·고삼·탑정호 공통) */
@@ -606,6 +698,7 @@ function syncMarkBtn(){
   b.classList.toggle('marking',marking);
   b.setAttribute('aria-pressed',marking?'true':'false');
   $('sheetDeleteBtn').hidden=!marking;
+  layoutPinSide();
 }
 $('markToggle').addEventListener('click',function(){
   marking=!marking; syncMarkBtn(); closeSheet();
