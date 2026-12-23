@@ -52,6 +52,7 @@ button{font:inherit;cursor:pointer}
 .badge{display:inline-block;font-size:10px;font-weight:800;color:#fff;border-radius:999px;padding:2px 8px;vertical-align:2px;margin-right:6px}
 .badge.approved{background:#7048e8}.badge.new{background:#1d9e57}
 .sheet .row{font-size:13px;color:#36434f;margin:3px 0;line-height:1.45}
+.sheet h3 .registrant{font-size:11px;font-weight:600;color:#8a97a3;margin-left:8px;vertical-align:2px}
 .btnrow{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .btn{border:0;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;background:#e9eef3;color:#22303c}
 .btn.primary{background:#1971c2;color:#fff}.btn.danger{background:#ffe3e0;color:#c92a2a}.btn.ghost{background:transparent;color:#687782}
@@ -110,7 +111,7 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <section class="sheet" id="sheet" aria-live="polite">
-  <h3><span class="badge" id="sheetBadge"></span><span id="sheetName"></span></h3>
+  <h3><span class="badge" id="sheetBadge"></span><span id="sheetName"></span><span class="registrant" id="sheetRegistrant"></span></h3>
   <div class="row" id="sheetLevel"></div>
   <div class="row" id="sheetDesc"></div>
   <div class="btnrow">
@@ -432,6 +433,8 @@ function openSheet(p){
   $('sheetName').textContent=(pinIndex(p.id)+1)+'. '+(p.name||'(이름 없음)');
   $('sheetLevel').textContent=p.level?('수위: '+p.level):'';
   $('sheetDesc').textContent=p.desc||'';
+  $('sheetRegistrant').textContent=p.registrant?('등록: '+p.registrant):'';
+  $('sheetRegistrant').style.display=p.registrant?'':'none';
   $('naviBtn').href='https://map.kakao.com/link/to/'+encodeURIComponent(p.name||LAKES[current].name)+','+p.lat.toFixed(6)+','+p.lng.toFixed(6);
   /* 삭제 버튼은 표시 모드에서만 보인다 (보기 모드 패널에서는 숨김).
      초록 핀은 직접 삭제(취소), 승인된 보라 핀은 삭제 요청만 가능 */
@@ -632,7 +635,7 @@ function syncApprovedRequests(){
       var req=data[key];
       if(!req||req.status!=='approved'||!pins[req.lake])return;
       if(req.type==='upload'&&Array.isArray(req.pins)){
-        req.pins.forEach(function(p,i){ if(p)uploads[req.lake].push({key:key,index:i,pin:p}); });
+        req.pins.forEach(function(p,i){ if(p)uploads[req.lake].push({key:key,index:i,pin:p,requester:req.requester||''}); });
       }else if(req.type==='delete'&&req.pin){
         deletes[req.lake].push(req.pin);
       }
@@ -649,9 +652,10 @@ function syncApprovedRequests(){
           existing.approved=true;
           if(p.water)existing.level=p.water;
           if(p.desc)existing.desc=p.desc;
+          if(u.requester)existing.registrant=u.requester;
         }else{
           pins[lake].push({id:'approved-'+u.key+'-'+u.index,name:p.name||'',
-            lat:Number(p.lat),lng:Number(p.lng),level:p.water||'',desc:p.desc||'',approved:true});
+            lat:Number(p.lat),lng:Number(p.lng),level:p.water||'',desc:p.desc||'',approved:true,registrant:u.requester||''});
         }
       });
       /* 2) 삭제 승인 반영 (업로드 승인보다 우선) */
