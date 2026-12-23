@@ -37,7 +37,10 @@ button{font:inherit;cursor:pointer}
 .pill.marking{background:#1d9e57}
 .pill.request{background:#7048e8}
 .spacer{flex:1}
-.rate{position:fixed;top:calc(env(safe-area-inset-top) + 88px);right:8px;z-index:1100;background:rgba(255,255,255,.93);border-radius:12px;padding:7px 10px;font-size:11px;color:#26313b;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3);text-align:right;line-height:1.5}
+/* 저수율 칸: 상단 첫 줄 바로 아래, 두 번째 줄(표시 모드·업로드 요청) 오른쪽 빈자리에 붙인다.
+   좁은 화면에서는 두 번째 줄 버튼과 겹칠 수 있어 그 아래에 바짝 붙인다. */
+.rate{position:fixed;top:calc(env(safe-area-inset-top) + 46px);right:8px;z-index:1100;background:rgba(255,255,255,.93);border-radius:12px;padding:7px 10px;font-size:11px;color:#26313b;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3);text-align:right;line-height:1.5}
+@media (max-width:370px){.rate{top:calc(env(safe-area-inset-top) + 80px)}}
 .rate.on{display:block}
 .rate b{font-size:15px;color:#0b7285}
 .home-ui{position:fixed;inset:auto 0 calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px) 0;z-index:1200;display:none;text-align:center;padding:0 12px;transition:opacity .3s ease}
